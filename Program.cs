@@ -11,14 +11,21 @@
             if (targetInput?.Trim().ToLower() == "q")
                 break;
 
-            int finishedTarget = int.Parse(targetInput);
+            if (!int.TryParse(targetInput, out int finishedTarget))
+            {
+                Console.WriteLine("Invalid target. Resetting...\n");
+                continue;
+            }
 
-            Console.Write("Enter first finisher: ");
-            int finisher1 = int.Parse(Console.ReadLine());
-            Console.Write("Enter second finisher: ");
-            int finisher2 = int.Parse(Console.ReadLine());
-            Console.Write("Enter third finisher: ");
-            int finisher3 = int.Parse(Console.ReadLine());
+            // Read finishers safely
+            int finisher1 = ReadIntOrReset("Enter first finisher: ");
+            if (finisher1 == int.MinValue) continue;
+
+            int finisher2 = ReadIntOrReset("Enter second finisher: ");
+            if (finisher2 == int.MinValue) continue;
+
+            int finisher3 = ReadIntOrReset("Enter third finisher: ");
+            if (finisher3 == int.MinValue) continue;
 
             int[] finishers = { finisher1, finisher2, finisher3 };
             int target = finishedTarget - finishers.Sum();
@@ -41,6 +48,21 @@
 
             Console.WriteLine("---- Resetting ----\n");
         }
+    }
+
+    // Helper: safely read an integer or reset
+    static int ReadIntOrReset(string message)
+    {
+        Console.Write(message);
+        string input = Console.ReadLine();
+
+        if (!int.TryParse(input, out int value))
+        {
+            Console.WriteLine("Invalid number. Resetting...\n");
+            return int.MinValue; // special signal to reset
+        }
+
+        return value;
     }
 
     static List<int> FindShortestPath(int start, int target, int[] steps)
