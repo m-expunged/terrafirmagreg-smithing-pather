@@ -6,40 +6,33 @@
 
         while (true)
         {
-            Console.Write("Enter target (or 'q' to quit): ");
-            string targetInput = Console.ReadLine();
-            if (targetInput?.Trim().ToLower() == "q")
-                break;
-
-            if (!int.TryParse(targetInput, out int finishedTarget))
-            {
-                Console.WriteLine("Invalid target. Resetting...\n");
-                continue;
-            }
-
-            // Read finishers safely
-            int finisher1 = ReadIntOrReset("Enter first finisher: ");
-            if (finisher1 == int.MinValue) continue;
-
-            int finisher2 = ReadIntOrReset("Enter second finisher: ");
-            if (finisher2 == int.MinValue) continue;
-
-            int finisher3 = ReadIntOrReset("Enter third finisher: ");
-            if (finisher3 == int.MinValue) continue;
+            if (!TryReadInt("Enter target: ", out int finishedTarget)) continue;
+            if (!TryReadInt("Enter first finisher: ", out int finisher1)) continue;
+            if (!TryReadInt("Enter second finisher: ", out int finisher2)) continue;
+            if (!TryReadInt("Enter third finisher: ", out int finisher3)) continue;
 
             int[] finishers = { finisher1, finisher2, finisher3 };
             int target = finishedTarget - finishers.Sum();
-
             var path = FindShortestPath(0, target, possibleSteps);
 
-            Console.WriteLine($"\nFinished Target: {finishedTarget}");
-            Console.WriteLine($"Finishers (must be last moves): {string.Join(" ", finishers)}");
-            Console.WriteLine($"Adjusted Target: {target}");
+            Console.WriteLine($"\nAdjusted Target: {target}");
+            Console.WriteLine($"Finishers (must be last moves): {string.Join(" ", finishers)}\n");
+
+            Console.Write($"Shortest Path (with finishers at end): ");
 
             if (path != null)
             {
-                var fullPath = path.Concat(finishers).ToList();
-                Console.WriteLine($"Shortest Path (with finishers at end): {string.Join(" ", fullPath)}\n");
+                path = [.. path.OrderByDescending(x => x)];
+
+                for (int i = 0; i < path.Count; i++)
+                {
+                    Console.ForegroundColor = path[i] > 0 ? ConsoleColor.Green : ConsoleColor.Red;
+                    Console.Write($"{path[i]} ");
+                }
+
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine($"{string.Join(" ", finishers)}\n");
+                Console.ResetColor();
             }
             else
             {
@@ -50,19 +43,19 @@
         }
     }
 
-    // Helper: safely read an integer or reset
-    static int ReadIntOrReset(string message)
+    static bool TryReadInt(string message, out int value)
     {
         Console.Write(message);
-        string input = Console.ReadLine();
+        var input = Console.ReadLine();
 
-        if (!int.TryParse(input, out int value))
+        if (!int.TryParse(input, out value))
         {
-            Console.WriteLine("Invalid number. Resetting...\n");
-            return int.MinValue; // special signal to reset
+            Console.WriteLine($"Invalid number: {input} \n");
+            Console.WriteLine("---- Resetting ----\n");
+            return false;
         }
 
-        return value;
+        return true;
     }
 
     static List<int> FindShortestPath(int start, int target, int[] steps)
@@ -83,6 +76,7 @@
             foreach (var step in steps)
             {
                 int next = pos + step;
+
                 if (!visited.Contains(next))
                 {
                     visited.Add(next);
